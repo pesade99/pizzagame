@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피자 만들기 게임</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #fcebbb; /* 따뜻한 배경색 */
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .game-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        /* --- 🎀 작고 귀여운 설정 패널 디자인 --- */
+        .settings-panel {
+            background-color: #fff0f5; /* 귀여운 핑크빛 배경 */
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+            border: 2px dashed #ffb6c1; /* 핑크색 점선 테두리 */
+            max-width: 480px; 
+            box-shadow: 0 4px 10px rgba(255, 182, 193, 0.3);
+            transition: all 0.3s ease;
+        }
+        .settings-panel[open] {
+            padding-bottom: 20px;
+        }
+        .settings-panel summary {
+            font-size: 15px;
+            font-weight: bold;
+            color: #ff6b81;
+            cursor: pointer;
+            outline: none;
+            user-select: none;
+            list-style: none; /* 기본 화살표 숨김 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .settings-panel summary::-webkit-details-marker {
+            display: none;
+        }
+        .settings-panel summary::before {
+            content: '⚙️';
+            margin-right: 6px;
+            font-size: 16px;
+        }
+        .settings-content {
+            margin-top: 12px;
+            font-size: 13px;
+            border-top: 1px dashed #ffb6c1;
+            padding-top: 15px;
+        }
+        .settings-row {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        .settings-row label {
+            font-weight: bold;
+            margin-right: 10px;
+            color: #d81b60;
+            min-width: 70px;
+            font-size: 13px;
+        }
+        .settings-row input[type="text"],
+        .settings-row input[type="number"] {
+            padding: 4px 8px;
+            border-radius: 12px;
+            border: 1px solid #ffb6c1;
+            font-size: 12px;
+            outline: none;
+            background-color: #fff;
+            width: 80px;
+        }
+        .tag-settings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 5px;
+            width: 100%;
+        }
+        .tag-checkbox {
+            background-color: #fff;
+            padding: 4px 8px;
+            border-radius: 15px;
+            border: 1px solid #ffe4e1;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #555;
+        }
+        .tag-checkbox input[type="checkbox"] {
+            accent-color: #ff6b81;
+        }
+        .tag-checkbox input[type="number"] {
+            width: 32px !important; 
+            padding: 2px 4px;
+            border-radius: 8px;
+            border: 1px solid #ffb6c1;
+            font-size: 11px;
+            text-align: center;
+        }
+        .settings-apply-btn {
+            background-color: #ff9fb3;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 15px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(255, 159, 179, 0.4);
+            margin-top: 15px;
+            display: block;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .settings-apply-btn:hover {
+            background-color: #ff6b81;
+        }
+
+        .customer-panel {
+            background-color: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: inline-block;
+            border: 3px solid #ff9800;
+        }
+        .customer-panel .tags {
+            font-weight: bold;
+            color: #d32f2f;
+            background-color: #ffe066;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .ingredients-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 450px;
+        }
+        .ingredient-card {
+            background-color: #fff;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .ingredient-card:hover {
+            transform: scale(1.05);
+            border-color: #ff9800;
+        }
+        .ingredient-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 5px;
+        }
+        .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2px;
+        }
+        .tag-list span {
+            display: inline-block;
+            background-color: #e0f7fa;
+            color: #006064;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid #b2ebf2;
+        }
+
+        .pizza-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .pizza-dough {
+            width: 480px;  /* 도우 크기 확대 */
+            height: 480px;
+            background-color: #f4d03f; /* 이미지가 없을 때 기본 색상 */
+            background-image: url('assets/pizza_dough.png'); /* 에셋 폴더 안의 도우 이미지 */
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 40px;
+            box-sizing: border-box;
+            gap: 15px;
+        }
+        .selected-item {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .selected-item img {
+            width: 80px; /* 도우 위의 재료 크기 */
+            height: 80px;
+            object-fit: contain;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3)); /* 재료에 입체감 부여 */
+        }
+        .selected-item:hover {
+            transform: scale(1.1);
+        }
+        .selected-item:hover::after {
+            content: '❌';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 20px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .controls {
+            margin-top: 25px;
+        }
+        .btn-finish {
+            padding: 12px 25px;
+            font-size: 20px;
+            background-color: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(255, 87, 34, 0.4);
+            transition: background-color 0.2s;
+        }
+        .btn-finish:hover {
+            background-color: #e64a19;
+        }
+        
+        #result {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #d32f2f;
+            line-height: 1.5;
+        }
+        .match-list {
+            font-size: 15px;
+            font-weight: normal;
+            color: #333;
+            text-align: left;
+            display: inline-block;
+            margin-top: 15px;
+            background: #fff9e6;
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 2px dashed #ff9800;
+            line-height: 1.8;
+            min-width: 300px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🍕 나만의 피자 만들기 게임 🍕</h1>
+    
+    <!-- 💖 작고 귀여운 접이식(Accordion) 설정 패널 -->
+    <details class="settings-panel" id="settings-panel">
+        <summary>게임 설정 (클릭해서 열기/닫기)</summary>
+        <div class="settings-content">
+            <div class="settings-row">
+                <label>👤 손님 이름</label>
+                <input type="text" id="setting-name" value="준서">
+            </div>
+            <div class="settings-row">
+                <label>🍕 최대 재료</label>
+                <input type="number" id="setting-max" value="4" min="1" max="10">
+            </div>
+            <div class="settings-row" style="align-items: flex-start; flex-direction: column;">
+                <label style="margin-bottom: 5px; min-width: auto;">💖 취향 태그 및 획득 점수 (체크된 것만 좋아함)</label>
+                <div class="tag-settings" id="tag-settings-container">
+                    <!-- 자바스크립트로 체크박스가 렌더링됩니다 -->
+                </div>
+            </div>
+            <button class="settings-apply-btn" onclick="applySettings()">✨ 설정 적용하고 새 게임 시작하기 ✨</button>
+        </div>
+    </details>
+
+    <div class="customer-panel">
+        <h2 style="margin-top:0; color:#ff5722;">📝 손님의 주문</h2>
+        <p style="font-size:18px;">안녕? 난 <strong id="customer-name" style="color:#d81b60; font-size:22px;">준서</strong>야!</p>
+        <p>나는 <span class="tags" id="customer-tags">빨강, 과일, 채소</span>(이)가 들어간 피자를 좋아해!</p>
+    </div>
+
+    <div class="game-container">
+        <!-- 재료 선택 영역 -->
+        <div>
+            <h3 style="background:#ffcc80; padding:10px; border-radius:10px;">재료 창고 (클릭해서 올리기)</h3>
+            <div class="ingredients-list" id="ingredients-container">
+                <!-- 자바스크립트로 재료가 렌더링됩니다 -->
+            </div>
+        </div>
+
+        <!-- 피자 도우 영역 -->
+        <div class="pizza-panel">
+            <h3 style="background:#81c784; padding:10px; border-radius:10px; color:white;">
+                도우 위 재료 (<span id="ingredient-count">0</span> / <span id="max-ingredient-display">4</span>)
+            </h3>
+            <div class="pizza-dough" id="pizza-dough">
+                <!-- 선택한 재료가 올라갑니다 -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn-finish" onclick="calculateScore()">피자 완성! (점수 계산)</button>
+            </div>
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        // 전체 태그 목록 및 기본 설정 (체크 여부, 점수)
+        const allTagsConfig = {
+            '빨강': { active: true, score: 1 },
+            '초록': { active: false, score: 1 },
+            '노랑': { active: false, score: 1 },
+            '보라': { active: false, score: 1 },
+            '과일': { active: true, score: 1 },
+            '채소': { active: true, score: 1 },
+            '고기': { active: false, score: 1 },
+            '해산물': { active: false, score: 1 }
+        };
+
+        // 이미지 속성에 기반한 재료 데이터 (assets 폴더 경로 사용)
+        const ingredients = [
+            { id: 'fish', name: '생선', tags: ['노랑', '해산물', '고기'], image: 'assets/fish.png' },
+            { id: 'seaweed', name: '미역', tags: ['초록', '해산물', '채소'], image: 'assets/seaweed.png' },
+            { id: 'chili', name: '고추', tags: ['빨강', '채소'], image: 'assets/chili.png' },
+            { id: 'lemon', name: '레몬', tags: ['노랑', '과일'], image: 'assets/lemon.png' },
+            { id: 'tomato', name: '토마토', tags: ['빨강', '과일', '채소'], image: 'assets/tomato.png' },
+            { id: 'grape', name: '포도', tags: ['보라', '과일'], image: 'assets/grape.png' },
+            { id: 'shrimp', name: '새우', tags: ['빨강', '해산물', '고기'], image: 'assets/shrimp.png' },
+            { id: 'steak', name: '스테이크', tags: ['빨강', '고기'], image: 'assets/steak.png' },
+            { id: 'kiwi', name: '키위', tags: ['초록', '과일'], image: 'assets/kiwi.png' },
+            { id: 'bacon', name: '베이컨', tags: ['빨강', '고기'], image: 'assets/bacon.png' },
+            { id: 'broccoli', name: '브로콜리', tags: ['초록', '채소'], image: 'assets/broccoli.png' },
+            { id: 'eggplant', name: '가지', tags: ['보라', '채소'], image: 'assets/eggplant.png' }
+        ];
+
+        let gameConfig = {
+            customerName: '준서',
+            maxIngredients: 4,
+            preferences: {} // allTagsConfig를 복사하여 사용
+        };
+        let selectedIngredients = [];
+
+        // 화면 로드 시 초기화
+        window.onload = () => {
+            // 깊은 복사로 초기 설정값 구성
+            gameConfig.preferences = JSON.parse(JSON.stringify(allTagsConfig));
+            
+            renderSettingsTags();
+            updateCustomerUI();
+            renderIngredients();
+        };
+
+        function renderSettingsTags() {
+            const container = document.getElementById('tag-settings-container');
+            container.innerHTML = '';
+
+            for (const [tag, data] of Object.entries(gameConfig.preferences)) {
+                const div = document.createElement('div');
+                div.className = 'tag-checkbox';
+                
+                const isChecked = data.active ? 'checked' : '';
+                div.innerHTML = `
+                    <label style="cursor:pointer; display:flex; align-items:center; margin:0; font-weight:normal; color:#333; min-width:auto;">
+                        <input type="checkbox" id="chk-${tag}" ${isChecked}>
+                        ${tag}
+                    </label>
+                    <input type="number" id="score-${tag}" value="${data.score}" min="1" max="10" title="매칭 시 획득 점수">점
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        // 설정 적용 버튼 클릭 시
+        function applySettings() {
+            // 이름과 최대 개수 가져오기
+            gameConfig.customerName = document.getElementById('setting-name').value || '손님';
+            gameConfig.maxIngredients = parseInt(document.getElementById('setting-max').value) || 4;
+
+            // 태그 및 점수 설정 가져오기
+            for (const tag in gameConfig.preferences) {
+                const chkBox = document.getElementById(`chk-${tag}`);
+                const scoreInput = document.getElementById(`score-${tag}`);
+                
+                gameConfig.preferences[tag].active = chkBox.checked;
+                gameConfig.preferences[tag].score = parseInt(scoreInput.value) || 1;
+            }
+
+            // 게임 상태 초기화
+            selectedIngredients = [];
+            updatePizzaDough();
+            document.getElementById('result').innerHTML = '';
+            
+            // UI 업데이트
+            updateCustomerUI();
+            
+            // 설정창 닫기
+            document.getElementById('settings-panel').removeAttribute('open');
+            alert('설정이 성공적으로 적용되었습니다!');
+        }
+
+        // 손님 안내 패널 업데이트
+        function updateCustomerUI() {
+            document.getElementById('customer-name').innerText = gameConfig.customerName;
+            document.getElementById('max-ingredient-display').innerText = gameConfig.maxIngredients;
+            
+            // 좋아하는 태그(active가 true인 것만) 텍스트로 만들기
+            const activeTags = [];
+            for (const [tag, data] of Object.entries(gameConfig.preferences)) {
+                if (data.active) activeTags.push(tag);
+            }
+            
+            const tagString = activeTags.length > 0 ? activeTags.join(', ') : '아무거나';
+            document.getElementById('customer-tags').innerText = tagString;
+        }
+
+        function renderIngredients() {
+            const container = document.getElementById('ingredients-container');
+            container.innerHTML = '';
+
+            ingredients.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'ingredient-card';
+                card.onclick = () => addIngredient(item);
+                
+                // 이미지를 불러오지 못할 경우를 대비한 안전장치 (회색 박스)
+                const fallbackImg = `https://placehold.co/100x100/eeeeee/999999?text=${item.name}`;
+                
+                const tagsHTML = item.tags.map(tag => `<span>${tag}</span>`).join('');
+
+                card.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="ingredient-img" onerror="this.onerror=null; this.src='${fallbackImg}';">
+                    <div class="name">${item.name}</div>
+                    <div class="tag-list">${tagsHTML}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 도우에 재료 추가
+        function addIngredient(item) {
+            if (selectedIngredients.length >= gameConfig.maxIngredients) {
+                alert(`재료는 최대 ${gameConfig.maxIngredients}개까지만 올릴 수 있습니다!`);
+                return;
+            }
+            selectedIngredients.push(item);
+            updatePizzaDough();
+            document.getElementById('result').innerHTML = '';
+        }
+
+        // 도우에서 재료 제거
+        function removeIngredient(index) {
+            selectedIngredients.splice(index, 1);
+            updatePizzaDough();
+            document.getElementById('result').innerHTML = '';
+        }
+
+        // 도우 UI 업데이트
+        function updatePizzaDough() {
+            const dough = document.getElementById('pizza-dough');
+            dough.innerHTML = ''; 
+
+            selectedIngredients.forEach((item, index) => {
+                const element = document.createElement('div');
+                element.className = 'selected-item';
+                element.title = '클릭하여 제거';
+                element.onclick = () => removeIngredient(index);
+                
+                const fallbackImg = `https://placehold.co/100x100/eeeeee/999999?text=${item.name}`;
+                element.innerHTML = `<img src="${item.image}" alt="${item.name}" onerror="this.onerror=null; this.src='${fallbackImg}';">`;
+                
+                dough.appendChild(element);
+            });
+
+            document.getElementById('ingredient-count').innerText = selectedIngredients.length;
+        }
+
+        function calculateScore() {
+            if (selectedIngredients.length === 0) {
+                alert("재료를 하나 이상 올려주세요!");
+                return;
+            }
+
+            let totalScore = 0;
+            let matchDetails = []; 
+
+            selectedIngredients.forEach(item => {
+                let itemScore = 0;
+                let matchedTags = [];
+                
+                item.tags.forEach(tag => {
+                    // 환경설정에서 해당 태그가 활성화되어 있는지 확인
+                    const tagPref = gameConfig.preferences[tag];
+                    if (tagPref && tagPref.active) {
+                        itemScore += tagPref.score; // 설정된 점수만큼 추가
+                        matchedTags.push(`${tag}(+${tagPref.score})`);
+                    }
+                });
+                
+                totalScore += itemScore;
+                if(itemScore > 0) {
+                    matchDetails.push(`<div style="margin-bottom: 6px;">🍕 <strong>${item.name}</strong> : ${matchedTags.join(', ')} <span style="color:#d81b60; font-weight:bold;">= ${itemScore}점</span></div>`);
+                }
+            });
+
+            let resultText = `총점: <span style="font-size: 32px; color:#ff5722;">${totalScore}</span>점! 🎉<br>`;
+            
+            if (matchDetails.length > 0) {
+                resultText += `<div class="match-list">
+                                   <div style="font-weight:bold; color:#ff5722; margin-bottom:5px;">📜 점수 획득 내역</div>
+                                   <hr style="border:0; border-top:1px dashed #ccc; margin:8px 0;">
+                                   ${matchDetails.join('')}
+                               </div>`;
+            } else {
+                resultText += `<div class="match-list" style="text-align:center;">😢 ${gameConfig.customerName}(이)가 원하는 속성이 하나도 없어요...</div>`;
+            }
+
+            document.getElementById('result').innerHTML = resultText;
+        }
+    </script>
+</body>
+</html>
