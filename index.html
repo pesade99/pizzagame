@@ -26,12 +26,12 @@
         
         /* --- 🎀 작고 귀여운 설정 패널 디자인 --- */
         .settings-panel {
-            background-color: #fff0f5; /* 귀여운 핑크빛 배경 */
+            background-color: #fff0f5; 
             padding: 10px 15px;
             border-radius: 20px;
             margin: 0 auto 20px auto;
             text-align: left;
-            border: 2px dashed #ffb6c1; /* 핑크색 점선 테두리 */
+            border: 2px dashed #ffb6c1; 
             max-width: 480px; 
             box-shadow: 0 4px 10px rgba(255, 182, 193, 0.3);
             transition: all 0.3s ease;
@@ -46,7 +46,7 @@
             cursor: pointer;
             outline: none;
             user-select: none;
-            list-style: none; /* 기본 화살표 숨김 */
+            list-style: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -205,11 +205,13 @@
             flex-direction: column;
             align-items: center;
         }
+        
+        /* 도우 기본 디자인 */
         .pizza-dough {
-            width: 480px;  /* 도우 크기 확대 */
+            width: 480px;
             height: 480px;
-            background-color: #f4d03f; /* 이미지가 없을 때 기본 색상 */
-            background-image: url('assets/pizza_dough.png'); /* 에셋 폴더 안의 도우 이미지 */
+            background-color: #f4d03f; 
+            background-image: url('assets/pizza_dough.png');
             background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
@@ -223,17 +225,40 @@
             padding: 40px;
             box-sizing: border-box;
             gap: 15px;
+            transition: transform 0.2s; /* 먹는 애니메이션을 위한 트랜지션 */
+            /* 초기 마스크 이미지 설정 */
+            -webkit-mask-image: none;
+            mask-image: none;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
         }
+
+        /* 먹는(깨무는) 애니메이션 효과 - 물어뜯는 것처럼 회전 효과 추가 */
+        @keyframes chomp {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(0.92) rotate(-3deg); }
+            50% { transform: scale(0.88) rotate(4deg); }
+            75% { transform: scale(0.95) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .biting {
+            animation: chomp 0.4s ease-in-out;
+        }
+
         .selected-item {
             position: relative;
             cursor: pointer;
             transition: transform 0.2s;
         }
         .selected-item img {
-            width: 80px; /* 도우 위의 재료 크기 */
+            width: 80px; 
             height: 80px;
             object-fit: contain;
-            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3)); /* 재료에 입체감 부여 */
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3)); 
         }
         .selected-item:hover {
             transform: scale(1.1);
@@ -266,6 +291,11 @@
         .btn-finish:hover {
             background-color: #e64a19;
         }
+        .btn-finish:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
         
         #result {
             margin-top: 20px;
@@ -288,13 +318,23 @@
             line-height: 1.8;
             min-width: 300px;
         }
+        .max-score-alert {
+            color: #4CAF50;
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            animation: bounce 0.5s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-10px); }
+        }
     </style>
 </head>
 <body>
 
     <h1>🍕 나만의 피자 만들기 게임 🍕</h1>
     
-    <!-- 💖 작고 귀여운 접이식(Accordion) 설정 패널 -->
     <details class="settings-panel" id="settings-panel">
         <summary>게임 설정 (클릭해서 열기/닫기)</summary>
         <div class="settings-content">
@@ -309,7 +349,6 @@
             <div class="settings-row" style="align-items: flex-start; flex-direction: column;">
                 <label style="margin-bottom: 5px; min-width: auto;">💖 취향 태그 및 획득 점수 (체크된 것만 좋아함)</label>
                 <div class="tag-settings" id="tag-settings-container">
-                    <!-- 자바스크립트로 체크박스가 렌더링됩니다 -->
                 </div>
             </div>
             <button class="settings-apply-btn" onclick="applySettings()">✨ 설정 적용하고 새 게임 시작하기 ✨</button>
@@ -323,32 +362,27 @@
     </div>
 
     <div class="game-container">
-        <!-- 재료 선택 영역 -->
         <div>
             <h3 style="background:#ffcc80; padding:10px; border-radius:10px;">재료 창고 (클릭해서 올리기)</h3>
             <div class="ingredients-list" id="ingredients-container">
-                <!-- 자바스크립트로 재료가 렌더링됩니다 -->
             </div>
         </div>
 
-        <!-- 피자 도우 영역 -->
         <div class="pizza-panel">
             <h3 style="background:#81c784; padding:10px; border-radius:10px; color:white;">
                 도우 위 재료 (<span id="ingredient-count">0</span> / <span id="max-ingredient-display">4</span>)
             </h3>
             <div class="pizza-dough" id="pizza-dough">
-                <!-- 선택한 재료가 올라갑니다 -->
             </div>
             
             <div class="controls">
-                <button class="btn-finish" onclick="calculateScore()">피자 완성! (점수 계산)</button>
+                <button class="btn-finish" id="finish-btn" onclick="calculateScore()">피자 완성! (점수 계산)</button>
             </div>
             <div id="result"></div>
         </div>
     </div>
 
     <script>
-        // 전체 태그 목록 및 기본 설정 (체크 여부, 점수)
         const allTagsConfig = {
             '빨강': { active: true, score: 1 },
             '초록': { active: false, score: 1 },
@@ -360,7 +394,6 @@
             '해산물': { active: false, score: 1 }
         };
 
-        // 이미지 속성에 기반한 재료 데이터 (assets 폴더 경로 사용)
         const ingredients = [
             { id: 'fish', name: '생선', tags: ['노랑', '해산물', '고기'], image: 'assets/fish.png' },
             { id: 'seaweed', name: '미역', tags: ['초록', '해산물', '채소'], image: 'assets/seaweed.png' },
@@ -379,15 +412,12 @@
         let gameConfig = {
             customerName: '준서',
             maxIngredients: 4,
-            preferences: {} // allTagsConfig를 복사하여 사용
+            preferences: {} 
         };
         let selectedIngredients = [];
 
-        // 화면 로드 시 초기화
         window.onload = () => {
-            // 깊은 복사로 초기 설정값 구성
             gameConfig.preferences = JSON.parse(JSON.stringify(allTagsConfig));
-            
             renderSettingsTags();
             updateCustomerUI();
             renderIngredients();
@@ -396,11 +426,9 @@
         function renderSettingsTags() {
             const container = document.getElementById('tag-settings-container');
             container.innerHTML = '';
-
             for (const [tag, data] of Object.entries(gameConfig.preferences)) {
                 const div = document.createElement('div');
                 div.className = 'tag-checkbox';
-                
                 const isChecked = data.active ? 'checked' : '';
                 div.innerHTML = `
                     <label style="cursor:pointer; display:flex; align-items:center; margin:0; font-weight:normal; color:#333; min-width:auto;">
@@ -413,47 +441,34 @@
             }
         }
 
-        // 설정 적용 버튼 클릭 시
         function applySettings() {
-            // 이름과 최대 개수 가져오기
             gameConfig.customerName = document.getElementById('setting-name').value || '손님';
             gameConfig.maxIngredients = parseInt(document.getElementById('setting-max').value) || 4;
 
-            // 태그 및 점수 설정 가져오기
             for (const tag in gameConfig.preferences) {
                 const chkBox = document.getElementById(`chk-${tag}`);
                 const scoreInput = document.getElementById(`score-${tag}`);
-                
                 gameConfig.preferences[tag].active = chkBox.checked;
                 gameConfig.preferences[tag].score = parseInt(scoreInput.value) || 1;
             }
 
-            // 게임 상태 초기화
             selectedIngredients = [];
             updatePizzaDough();
+            renderIngredients(); // 설정 변경 시 재료 창고 초기화
             document.getElementById('result').innerHTML = '';
-            
-            // UI 업데이트
             updateCustomerUI();
-            
-            // 설정창 닫기
             document.getElementById('settings-panel').removeAttribute('open');
             alert('설정이 성공적으로 적용되었습니다!');
         }
 
-        // 손님 안내 패널 업데이트
         function updateCustomerUI() {
             document.getElementById('customer-name').innerText = gameConfig.customerName;
             document.getElementById('max-ingredient-display').innerText = gameConfig.maxIngredients;
-            
-            // 좋아하는 태그(active가 true인 것만) 텍스트로 만들기
             const activeTags = [];
             for (const [tag, data] of Object.entries(gameConfig.preferences)) {
                 if (data.active) activeTags.push(tag);
             }
-            
-            const tagString = activeTags.length > 0 ? activeTags.join(', ') : '아무거나';
-            document.getElementById('customer-tags').innerText = tagString;
+            document.getElementById('customer-tags').innerText = activeTags.length > 0 ? activeTags.join(', ') : '아무거나';
         }
 
         function renderIngredients() {
@@ -461,13 +476,15 @@
             container.innerHTML = '';
 
             ingredients.forEach(item => {
+                // 이미 도우에 올라간(선택된) 재료라면 창고에 그리지 않음
+                const isSelected = selectedIngredients.some(selected => selected.id === item.id);
+                if (isSelected) return;
+
                 const card = document.createElement('div');
                 card.className = 'ingredient-card';
                 card.onclick = () => addIngredient(item);
                 
-                // 이미지를 불러오지 못할 경우를 대비한 안전장치 (회색 박스)
                 const fallbackImg = `https://placehold.co/100x100/eeeeee/999999?text=${item.name}`;
-                
                 const tagsHTML = item.tags.map(tag => `<span>${tag}</span>`).join('');
 
                 card.innerHTML = `
@@ -479,7 +496,6 @@
             });
         }
 
-        // 도우에 재료 추가
         function addIngredient(item) {
             if (selectedIngredients.length >= gameConfig.maxIngredients) {
                 alert(`재료는 최대 ${gameConfig.maxIngredients}개까지만 올릴 수 있습니다!`);
@@ -487,19 +503,24 @@
             }
             selectedIngredients.push(item);
             updatePizzaDough();
+            renderIngredients(); // 추가 후 재료 창고 다시 그리기 (사라짐 효과)
             document.getElementById('result').innerHTML = '';
         }
 
-        // 도우에서 재료 제거
         function removeIngredient(index) {
             selectedIngredients.splice(index, 1);
             updatePizzaDough();
+            renderIngredients(); // 제거 후 재료 창고 다시 그리기 (나타남 효과)
             document.getElementById('result').innerHTML = '';
         }
 
-        // 도우 UI 업데이트
         function updatePizzaDough() {
             const dough = document.getElementById('pizza-dough');
+            
+            // 먹방 애니메이션 초기화 (도우 상태 원상 복구)
+            dough.style.webkitMaskImage = 'none';
+            dough.style.maskImage = 'none';
+            dough.classList.remove('biting');
             dough.innerHTML = ''; 
 
             selectedIngredients.forEach((item, index) => {
@@ -517,6 +538,33 @@
             document.getElementById('ingredient-count').innerText = selectedIngredients.length;
         }
 
+        // 현재 설정 기준으로 획득 가능한 최고 점수 계산 함수
+        function getMaximumPossibleScore() {
+            // 중복 불가를 반영하여 각 재료별 점수를 계산한 뒤 배열로 저장
+            let itemScores = ingredients.map(item => {
+                let score = 0;
+                item.tags.forEach(tag => {
+                    const pref = gameConfig.preferences[tag];
+                    if (pref && pref.active) {
+                        score += pref.score;
+                    }
+                });
+                return score;
+            });
+
+            // 가장 높은 점수부터 차례대로 정렬 (내림차순)
+            itemScores.sort((a, b) => b - a);
+
+            // 상위 N개(최대 재료 개수)의 점수만 합산
+            let maxScore = 0;
+            const limit = Math.min(gameConfig.maxIngredients, itemScores.length);
+            for (let i = 0; i < limit; i++) {
+                maxScore += itemScores[i];
+            }
+
+            return maxScore;
+        }
+
         function calculateScore() {
             if (selectedIngredients.length === 0) {
                 alert("재료를 하나 이상 올려주세요!");
@@ -531,10 +579,9 @@
                 let matchedTags = [];
                 
                 item.tags.forEach(tag => {
-                    // 환경설정에서 해당 태그가 활성화되어 있는지 확인
                     const tagPref = gameConfig.preferences[tag];
                     if (tagPref && tagPref.active) {
-                        itemScore += tagPref.score; // 설정된 점수만큼 추가
+                        itemScore += tagPref.score; 
                         matchedTags.push(`${tag}(+${tagPref.score})`);
                     }
                 });
@@ -545,7 +592,18 @@
                 }
             });
 
-            let resultText = `총점: <span style="font-size: 32px; color:#ff5722;">${totalScore}</span>점! 🎉<br>`;
+            const maxPossibleScore = getMaximumPossibleScore();
+            let resultText = "";
+
+            // 만점 달성 확인
+            const isPerfect = (totalScore === maxPossibleScore) && (totalScore > 0);
+
+            if (isPerfect) {
+                resultText += `<div class="max-score-alert">✨최고 점수(${maxPossibleScore}점) 달성!✨<br><span style="font-size:20px; color:#ff9800;">손님이 피자를 너무 맛있게 먹습니다!</span></div>`;
+                eatPizzaAnimation(); // 먹방 애니메이션 실행
+            } else {
+                resultText += `총점: <span style="font-size: 32px; color:#ff5722;">${totalScore}</span>점! 🎉<br>`;
+            }
             
             if (matchDetails.length > 0) {
                 resultText += `<div class="match-list">
@@ -558,6 +616,81 @@
             }
 
             document.getElementById('result').innerHTML = resultText;
+        }
+
+        // 피자 먹어치우는 애니메이션 함수 (5단계)
+        function eatPizzaAnimation() {
+            const dough = document.getElementById('pizza-dough');
+            const finishBtn = document.getElementById('finish-btn');
+            
+            let bites = 0;
+            const maxBites = 5;
+
+            // 베어 문 모양을 SVG 마스크로 생성하는 함수
+            // 잘려나간 부분이 다시 생기지 않도록 구멍(circle)을 하나의 마스크에 계속 누적시킵니다.
+            function getBiteMask(biteCount) {
+                if (biteCount === 0) return 'none';
+                
+                // 오른쪽 끝에서부터 왼쪽으로 차례대로 파고드는 이빨 자국 형태
+                const holes = [
+                    // 1번: 오른쪽 끝자락부터 크게 한 입
+                    '<g fill="black"><circle cx="95" cy="20" r="15"/><circle cx="85" cy="40" r="18"/><circle cx="90" cy="60" r="18"/><circle cx="80" cy="80" r="16"/></g>', 
+                    // 2번: 오른쪽에서 중간으로 파고들며 한 입
+                    '<g fill="black"><circle cx="75" cy="15" r="20"/><circle cx="65" cy="35" r="22"/><circle cx="70" cy="65" r="24"/><circle cx="60" cy="85" r="20"/></g>', 
+                    // 3번: 피자 한가운데를 덥석
+                    '<g fill="black"><circle cx="50" cy="10" r="25"/><circle cx="45" cy="40" r="28"/><circle cx="50" cy="70" r="28"/><circle cx="45" cy="90" r="25"/></g>', 
+                    // 4번: 왼쪽으로 치우쳐서 냠냠
+                    '<g fill="black"><circle cx="25" cy="15" r="25"/><circle cx="20" cy="45" r="28"/><circle cx="25" cy="75" r="28"/><circle cx="20" cy="95" r="25"/></g>', 
+                    // 5번: 남은 끄트머리까지 싹쓸이 (완전 소멸)
+                    '<g fill="black"><circle cx="50" cy="50" r="80"/></g>' 
+                ];
+                const currentHoles = holes.slice(0, biteCount).join('');
+                
+                // 흰색 배경(보이는 부분)에 검은색 원(뚫리는 부분)을 그리는 SVG
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><mask id="m"><rect width="100" height="100" fill="white"/>${currentHoles}</mask><rect width="100" height="100" fill="black" mask="url(#m)"/></svg>`;
+                
+                // SVG 이미지를 Data URL로 변환하여 반환
+                return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+            }
+
+            finishBtn.disabled = true; // 먹는 동안 버튼 비활성화
+
+            const eatInterval = setInterval(() => {
+                bites++;
+
+                // 물어뜯는(Chomp) 효과를 위해 클래스 뗐다 붙이기
+                dough.classList.remove('biting');
+                void dough.offsetWidth; // 브라우저 리플로우 강제 유발 (애니메이션 재시작)
+                dough.classList.add('biting');
+
+                // 누적된 SVG 구멍 마스크 적용
+                if (bites <= maxBites) {
+                    const currentMask = getBiteMask(bites);
+                    dough.style.webkitMaskImage = currentMask;
+                    dough.style.maskImage = currentMask;
+                    dough.style.webkitMaskSize = '100% 100%';
+                    dough.style.maskSize = '100% 100%';
+                    // 복잡한 겹침(Composite) 설정 없이 깔끔하게 하나로 처리
+                    dough.style.webkitMaskComposite = 'source-over';
+                    dough.style.maskComposite = 'add';
+                }
+
+                if (bites >= maxBites) {
+                    clearInterval(eatInterval);
+                    setTimeout(() => {
+                        dough.classList.remove('biting');
+                        dough.style.webkitMaskImage = 'none';
+                        dough.style.maskImage = 'none';
+                        
+                        // 피자가 다 사라진 후 이모지 띄우기
+                        dough.innerHTML = '<div style="font-size: 80px; text-align:center; width:100%; line-height:1.2;">😋<br><span style="font-size:24px; color:#fff; background:#ff5722; padding:5px 15px; border-radius:20px;">냠냠! 잘 먹었습니다!</span></div>';
+                        finishBtn.disabled = false;
+                        selectedIngredients = []; // 재료 배열 비우기 (다 먹었으므로)
+                        document.getElementById('ingredient-count').innerText = "0";
+                        renderIngredients(); // 피자를 다 먹었으니 창고에 재료 원상복구
+                    }, 500);
+                }
+            }, 600); // 0.6초마다 한 입씩 먹음
         }
     </script>
 </body>
